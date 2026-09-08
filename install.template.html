@@ -1,0 +1,126 @@
+<title>Sort by Likes Bookmarklet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+  :root { --bg:#F7F6F3; --fg:#1B1F2A; --muted:#5E6470; --line:#DEDCD5; --accent:#D63B4A; --accent-soft:#F8E1E4; --card:#FFFFFF; --chip:#ECEAE4; --focus:#D63B4A; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#14161C; --fg:#E8E7E2; --muted:#9AA0AB; --line:#2A2D36; --accent:#F0596B; --accent-soft:#3A1E23; --card:#1C1F27; --chip:#262932; --focus:#F0596B; } }
+  :root[data-theme="dark"] { --bg:#14161C; --fg:#E8E7E2; --muted:#9AA0AB; --line:#2A2D36; --accent:#F0596B; --accent-soft:#3A1E23; --card:#1C1F27; --chip:#262932; --focus:#F0596B; }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif; font-size: 17px; line-height: 1.5; }
+  main { max-width: 720px; margin: 0 auto; padding: 44px 20px 80px; }
+  .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
+  h1 { font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 40px; line-height: 1.08; margin: 6px 0 12px; text-wrap: balance; }
+  h1 em { font-style: italic; color: var(--accent); }
+  h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 26px; margin: 40px 0 10px; text-wrap: balance; }
+  p { margin: 0 0 12px; max-width: 62ch; }
+  .lede { color: var(--muted); font-size: 18px; }
+  .drag { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin: 22px 0; }
+  .bm { display: inline-block; font-weight: 700; font-size: 18px; color: #fff; background: var(--accent); padding: 12px 20px; border-radius: 10px; text-decoration: none; cursor: grab; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .bm:active { cursor: grabbing; }
+  .drag p { margin: 0; color: var(--muted); font-size: 15px; flex: 1 1 260px; }
+  .copybox { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 14px 0 6px; }
+  .copybox .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; background: var(--accent); color: #fff; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .copied { color: var(--muted); font-size: 15px; }
+  .sharebox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
+  button.ghost { background: var(--chip); color: var(--fg); }
+  textarea { width: 100%; height: 76px; margin-top: 10px; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; resize: vertical; }
+  ol { padding-left: 0; list-style: none; counter-reset: step; margin: 0 0 8px; }
+  ol li { counter-increment: step; position: relative; padding: 8px 0 8px 46px; border-bottom: 1px solid var(--line); }
+  ol li::before { content: counter(step); position: absolute; left: 0; top: 8px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-family: Fraunces, Georgia, serif; font-weight: 700; display: grid; place-items: center; }
+  ol li:last-child { border-bottom: 0; }
+  kbd, .ui { font-weight: 700; }
+  .note { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--muted); margin: 18px 0; }
+  .tabs { display: flex; gap: 8px; margin: 10px 0 14px; flex-wrap: wrap; }
+  .tabs button { background: var(--chip); color: var(--fg); font-weight: 600; padding: 8px 14px; }
+  .tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
+  section[hidden] { display: none; }
+  @media (max-width: 520px) { h1 { font-size: 32px; } body { font-size: 16px; } }
+</style>
+<main>
+  <div class="eyebrow">Substack &middot; one bookmark, no app</div>
+  <h1>Sort any Substack <em>by likes</em></h1>
+  <p class="lede">A bookmarklet is a bookmark that runs a tiny program instead of opening a page. Tap it while you're on a Substack, and every post appears ranked by likes, with a button to turn the top ones into an ebook. Works on your computer and your phone.</p>
+
+  <div class="drag">
+    <a class="bm" href="__CODE__" onclick="return false;" title="Drag me to your bookmarks bar">&#10084; Sort by Likes</a>
+    <p><b>On a computer:</b> drag this red button up onto your bookmarks bar. That's the whole install. (Clicking it here does nothing on purpose.)</p>
+  </div>
+
+  <div class="sharebox">
+    <button id="share" type="button" class="ghost">Share this page</button>
+    <span class="copied" id="shared">Send friends here and they can set it up in a minute.</span>
+  </div>
+
+  <div class="copybox">
+    <div class="row"><button id="copy" type="button">Copy the bookmark code</button><span class="copied" id="copied">For phones, or if dragging doesn't work.</span></div>
+    <textarea id="code" readonly spellcheck="false">__CODE__</textarea>
+  </div>
+
+  <h2>Setting it up</h2>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="mac">Mac or PC</button>
+    <button role="tab" aria-selected="false" data-t="iphone">iPhone or iPad</button>
+    <button role="tab" aria-selected="false" data-t="android">Android</button>
+  </div>
+
+  <section id="t-mac">
+    <ol>
+      <li>Make sure your bookmarks bar is showing. In Chrome press <kbd>Cmd+Shift+B</kbd> (Mac) or <kbd>Ctrl+Shift+B</kbd> (Windows). In Safari, choose <span class="ui">View &rarr; Show Favorites Bar</span>.</li>
+      <li>Drag the red <span class="ui">Sort by Likes</span> button above onto that bar. Let go when you see a little marker.</li>
+      <li>If dragging won't work: click <span class="ui">Copy the bookmark code</span>, bookmark any page, then right-click that bookmark, choose <span class="ui">Edit</span>, delete everything in the address field, paste, and save.</li>
+    </ol>
+  </section>
+
+  <section id="t-iphone" hidden>
+    <ol>
+      <li>Tap <span class="ui">Copy the bookmark code</span> above. (If nothing seems to happen, tap inside the grey code box, tap <span class="ui">Select All</span>, then <span class="ui">Copy</span>.)</li>
+      <li>In Safari, on any page, tap the <span class="ui">Share</span> button (the square with an arrow), then <span class="ui">Add Bookmark</span>. Name it <span class="ui">Sort by Likes</span> and tap <span class="ui">Save</span>.</li>
+      <li>Tap the <span class="ui">Bookmarks</span> button (the open book), then <span class="ui">Edit</span> at the bottom, then tap the bookmark you just made.</li>
+      <li>Tap into the <span class="ui">Address</span> field, clear it, paste the code, and tap <span class="ui">Done</span>. Finished.</li>
+    </ol>
+  </section>
+
+  <section id="t-android" hidden>
+    <ol>
+      <li>Tap <span class="ui">Copy the bookmark code</span> above.</li>
+      <li>In Chrome, on any page, tap the three dots, then the star to bookmark it. Tap the star again to edit it. Name it <span class="ui">likes</span>, replace the address with the pasted code, and save.</li>
+      <li>Chrome on Android doesn't show bookmarks on the page. To run it, tap the address bar while you're on a Substack, type <span class="ui">likes</span>, and pick the bookmark from the suggestions.</li>
+    </ol>
+  </section>
+
+  <h2>Using it</h2>
+  <ol>
+    <li>Go to any Substack, for example <a href="https://www.conspicuouscognition.com" target="_blank" rel="noopener">conspicuouscognition.com</a>. The homepage, a post, the archive: any page on that site works.</li>
+    <li>Tap <span class="ui">Sort by Likes</span> in your bookmarks. A panel covers the page with every post ranked. Tap <span class="ui">Comments</span>, <span class="ui">Restacks</span>, or <span class="ui">Newest</span> to re-sort, or search titles.</li>
+    <li>Want to listen? Type how many posts, tap <span class="ui">Download EPUB</span>, and a file is saved. Open ElevenReader, choose <span class="ui">Upload a file</span>, and pick it. On a phone, open the file from your Downloads and share it to ElevenReader.</li>
+    <li>Tap <span class="ui">Close</span> to get the page back.</li>
+  </ol>
+
+  <p class="note">Paid posts only include the free part Substack shows to non-subscribers, even if you're logged in, and the ebook says so on those chapters. Everything runs inside your browser on the Substack page itself: nothing is sent anywhere else.</p>
+</main>
+<script>
+(() => {
+  const code = document.getElementById('code'), status = document.getElementById('copied');
+  document.getElementById('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code.value); status.textContent = 'Copied. Now paste it into a bookmark.'; }
+    catch (e) { code.focus(); code.select(); status.textContent = 'Selected the code for you. Press Copy now.'; }
+  });
+  document.querySelectorAll('[role=tab]').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+    ['mac', 'iphone', 'android'].forEach(k => document.getElementById('t-' + k).hidden = k !== t.dataset.t);
+  }));
+  document.getElementById('share').addEventListener('click', async () => {
+    const url = 'https://ea247.github.io/substack-likes/';
+    const s = document.getElementById('shared');
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Sort any Substack by likes', text: 'One bookmark that ranks any Substack by likes and turns the top posts into an ebook.', url }); s.textContent = 'Shared.'; }
+      else { await navigator.clipboard.writeText(url); s.textContent = 'Link copied: ' + url; }
+    } catch (e) { s.textContent = 'The link is ' + url; }
+  });
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad/.test(ua)) document.querySelector('[data-t=iphone]').click();
+  else if (/Android/.test(ua)) document.querySelector('[data-t=android]').click();
+})();
+</script>
