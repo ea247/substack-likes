@@ -11,7 +11,7 @@
   if (document.getElementById('sls-root')) { document.getElementById('sls-root').remove(); return; }
 
   const BASE = location.origin;
-  const PAGE = 50, MAX = 3000;
+  const PAGE = 25, MAX = 3000;   // Substack caps limit at 25 now
   const $ = (sel, root) => (root || document).querySelector(sel);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => (n || 0).toLocaleString('en-US');
@@ -102,14 +102,26 @@
     };
   }
   async function loadAll() {
-    let offset = 0;
+    // Substack changed this endpoint in late 2026: it now returns {posts, nextCursor}
+    // and rejects offset= and limit>25. Handle both the old array shape and the new one.
+    let cursor = null, offset = 0, legacy = false;
+    const seen = new Set();
     while (state.posts.length < MAX) {
-      const page = await getJSON(`${BASE}/api/v1/archive?sort=new&offset=${offset}&limit=${PAGE}`);
-      if (!Array.isArray(page) || !page.length) break;   // only an empty page means the end
-      state.posts.push(...page.map(slim));
+      const url = legacy
+        ? `${BASE}/api/v1/archive?sort=new&offset=${offset}&limit=${PAGE}`
+        : `${BASE}/api/v1/archive?sort=new&limit=${PAGE}` + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : '');
+      const data = await getJSON(url);
+      const page = Array.isArray(data) ? data : (data && data.posts) || [];
+      if (Array.isArray(data)) legacy = true;
+      const fresh = page.filter(p => !seen.has(p.id));
+      fresh.forEach(p => seen.add(p.id));
+      if (!fresh.length) break;   // only an empty page means the end
+      state.posts.push(...fresh.map(slim));
       offset += page.length;
+      cursor = Array.isArray(data) ? null : data.nextCursor;
       status(`Reading the archive… ${state.posts.length} posts so far`);
       render();
+      if (!legacy && !cursor) break;
     }
     const total = state.posts.reduce((s, p) => s + p.likes, 0);
     status(`${state.posts.length} posts, ${fmt(total)} likes in total`);
